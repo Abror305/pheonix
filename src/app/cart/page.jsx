@@ -38,10 +38,8 @@ export default function Cart() {
       return;
     }
 
-    // вњ… username boвЂsh boвЂlsa, default qilib phoneNumber ni ishlatish
     const username = user.username?.trim() || user.phoneNumber || "Foydalanuvchi";
 
-    // phoneNumber boвЂsh boвЂlsa, alert
     if (!user.phoneNumber) {
       toast.error("Iltimos, profilingizga telefon raqam qoвЂshing!");
       return;
@@ -99,7 +97,7 @@ export default function Cart() {
             className="flex items-center gap-6 bg-white rounded-2xl shadow-lg p-6 border hover:shadow-xl transition"
           >
             <img
-              src={product.images?.[0] || "/placeholder.png"}
+              src={product.images?.[0] || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEz3pF0SYdhQAZuNL3drD2hvYiSC6OIufumg&s"}
               alt={product.name || "No name"}
               className="w-28 h-28 object-contain rounded-lg bg-gray-50"
             />
@@ -110,7 +108,7 @@ export default function Cart() {
               </h3>
 
               <p className="text-sm text-gray-500 mt-1">
-                Narx: {formatNumber(product.optPrice || Number(product.price) || 0)} СЂ.
+                Narx: {formatNumber(product.optPrice || Number(product.price) || 0)}
               </p>
 
               <div className="flex items-center gap-3 mt-3">
@@ -136,14 +134,14 @@ export default function Cart() {
 
             <div className="text-right">
               <p className="font-bold text-lg">
-                {formatNumber((product.optPrice || Number(product.price) || 0) * (product.quantity || 1))} СЂ.
+                {formatNumber((product.optPrice || Number(product.price) || 0) * (product.quantity || 1))} SUM
               </p>
 
               <button
                 onClick={() => removeFromCart(product._id)}
-                className="text-red-500 hover:text-red-700 text-sm mt-2"
+                className="text-red-500 font-bold hover:text-red-700 text-sm mt-2"
               >
-                OвЂchirish
+                Bekor Qilish
               </button>
             </div>
           </div>
@@ -151,14 +149,14 @@ export default function Cart() {
       </div>
 
       <div className="mt-10 text-right border-t pt-6">
-        <p className="text-2xl font-bold">
-          Jami: {formatNumber(totalPrice || 0)} СЂ.
+        <p className="text-xl font-bold text-green-500">
+          Jami: {formatNumber(totalPrice || 0)} SUM
         </p>
 
         <button
           onClick={handleOrder}
           disabled={loading}
-          className={`mt-4 px-8 py-3 bg-yellow-400 hover:bg-yellow-500 rounded-xl font-semibold shadow-md transition ${loading ? "opacity-50 cursor-not-allowed" : ""
+          className={`mt-4 px-8 py-3 cursor-pointer bg-yellow-400 hover:bg-yellow-500 rounded-xl font-semibold shadow-md transition ${loading ? "opacity-50 cursor-not-allowed" : ""
             }`}
         >
           {loading ? "Yuborilmoqda..." : "Buyurtma berish"}

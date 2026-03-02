@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useCart } from "../context/CartContext";
 import Link from "next/link";
 
@@ -14,7 +14,7 @@ function formatNumber(value) {
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [wished, setWished] = useState(false);
+  const imgRef = useRef(null);
 
   if (!product) return null;
 
@@ -25,174 +25,90 @@ export default function ProductCard({ product }) {
         ? [product.image]
         : ["/placeholder.png"];
 
+  // Switch image based on mouse X position across the card
+  const handleMouseMove = (e) => {
+    if (images.length < 2) return;
+    const { left, width } = imgRef.current.getBoundingClientRect();
+    const x = e.clientX - left;
+    const idx = Math.min(
+      Math.floor((x / width) * images.length),
+      images.length - 1
+    );
+    setActiveIndex(idx);
+  };
+
+  const handleMouseLeave = () => setActiveIndex(0);
+
   return (
-    <article
-      style={{
-        width: "320px",
-        background: "#fff",
-        borderRadius: "12px",
-        overflow: "hidden",
-        fontFamily: "'Segoe UI', Arial, sans-serif",
-        boxShadow: "0 6px 15px rgba(0,0,0,0.08)",
-        transition: "box-shadow 0.3s, transform 0.2s",
-        cursor: "pointer",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = "0 10px 30px rgba(0,0,0,0.15)";
-        e.currentTarget.style.transform = "translateY(-3px)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.boxShadow = "0 6px 15px rgba(0,0,0,0.08)";
-        e.currentTarget.style.transform = "translateY(0)";
-      }}
-    >
-      <Link href={`/products/${product._id}`} style={{ textDecoration: "none" }}>
+    <article className="group flex flex-col w-[100%]  bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer">
+
+      <Link href={`/products/${product._id}`} className="block relative bg-gray-50">
+
+        <div className="absolute top-2 right-2 z-10 flex flex-col gap-1 ">
+          <span className="text-gray-300 hover:text-gray-500 transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/>
+            </svg>
+          </span>
+        </div>
+
+        {product.isNew && (
+          <span className="absolute top-2 left-2 z-10 bg-green-500 text-white text-xs font-bold px-2 py-0.5 rounded">
+            yangi
+          </span>
+        )}
+
         <div
-          style={{
-            position: "relative",
-            width: "100%",
-            height: "360px",
-            background: "#f9f9f9",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+          ref={imgRef}
+          className="w-full aspect-square flex items-center justify-center p-4"
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
         >
           <img
             src={images[activeIndex]}
             alt={product.name || "Mahsulot rasmi"}
             loading="lazy"
             decoding="async"
-            style={{
-              width: "95%",
-              height: "95%",
-              objectFit: "contain",
-              borderRadius: "10px",
-              transition: "transform 0.3s",
-            }}
+            className="w-full h-full object-contain transition-opacity duration-150"
           />
-
-          {product.isNew && (
-            <span
-              style={{
-                position: "absolute",
-                top: "12px",
-                left: "12px",
-                background: "linear-gradient(135deg, #4caf50, #66bb6a)",
-                color: "#fff",
-                fontSize: "12px",
-                fontWeight: "700",
-                padding: "4px 10px",
-                borderRadius: "4px",
-                zIndex: 2,
-              }}
-            >
-              yangi
-            </span>
-          )}
-
-          <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setWished((w) => !w);
-            }}
-            style={{
-              position: "absolute",
-              top: "12px",
-              right: "12px",
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              padding: "3px",
-              zIndex: 2,
-            }}
-            title="Tanlanganlar"
-            aria-label="Tanlanganlarga qo'shish"
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill={wished ? "#e53935" : "none"}
-              stroke={wished ? "#e53935" : "#999"}
-              strokeWidth="2"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-          </button>
         </div>
+
+        {images.length > 1 && (
+          <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1 z-10">
+            {images.map((_, i) => (
+              <span
+                key={i}
+                className={`block rounded-full transition-all duration-200 ${
+                  i === activeIndex ? "w-4 h-1.5 bg-yellow-400" : "w-1.5 h-1.5 bg-gray-300"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
+        <div className="w-full h-1 bg-yellow-400" />
       </Link>
 
-      {images.length > 1 && (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: "8px",
-            padding: "8px 12px",
-            flexWrap: "nowrap",
-          }}
-        >
-          {images.slice(0, 4).map((img, i) => (
-            <img
-              key={i}
-              src={img}
-              alt={`${product.name || "Mahsulot"} preview ${i + 1}`}
-              loading="lazy"
-              decoding="async"
-              onClick={() => setActiveIndex(i)}
-              style={{
-                width: "65px",
-                height: "65px",
-                objectFit: "cover",
-                borderRadius: "6px",
-                border: activeIndex === i ? "2px solid #f5a623" : "1px solid #ddd",
-                cursor: "pointer",
-                transition: "all 0.2s",
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      <div style={{ padding: "12px 14px 14px" }}>
-        <Link href={`/products/${product._id}`} style={{ textDecoration: "none" }}>
-          <p
-            style={{
-              fontSize: "14px",
-              color: "#222",
-              lineHeight: "1.4",
-              margin: "0 0 10px",
-              fontWeight: "500",
-              display: "-webkit-box",
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical",
-              overflow: "hidden",
-            }}
-          >
+      <div className="flex flex-col flex-1 px-3 pt-3 pb-3 gap-2">
+        <Link href={`/products/${product._id}`} className="no-underline">
+          <p className=" font-semibold text-black text-2xl  leading-snug line-clamp-2">
             {product.name}
           </p>
         </Link>
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            gap: "10px",
-          }}
-        >
+        <div>
+          <p>
+            {product?.description}
+          </p>
+        </div>
+
+        <div className="flex items-end justify-between gap-2 mt-auto">
           <div>
-            <p style={{ fontSize: "13px", color: "#444", margin: "0 0 3px", fontWeight: "500" }}>
-              Optom:{" "}
-              <span style={{ fontWeight: "700", color: "#111" }}>
-                {formatNumber(product.optPrice)} r.
-              </span>
+            <p className="text-sm font-bold text-gray-700">
+              Narxi: <span className="font-bold text-green-500">{formatNumber(product.optPrice)} sum</span>
             </p>
-            <p style={{ fontSize: "11px", color: "#999", margin: 0, textDecoration: "line-through" }}>
-              Roznitsa: {formatNumber(product.retailPrice)} r.
-            </p>
+           
           </div>
 
           <button
@@ -201,36 +117,12 @@ export default function ProductCard({ product }) {
               e.stopPropagation();
               addToCart(product);
             }}
-            style={{
-              flexShrink: 0,
-              background: "#f5a623",
-              border: "none",
-              borderRadius: "4px",
-              color: "#fff",
-              fontSize: "13px",
-              fontWeight: "600",
-              padding: "8px 12px",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: "6px",
-              whiteSpace: "nowrap",
-              transition: "background 0.2s, transform 0.2s",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = "#e6951a";
-              e.currentTarget.style.transform = "scale(1.05)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = "#f5a623";
-              e.currentTarget.style.transform = "scale(1)";
-            }}
+            className="flex items-center cursor-pointer gap-1.5 bg-yellow-400 hover:bg-yellow-500 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded transition-all duration-200 whitespace-nowrap "
             aria-label={`${product.name || "Mahsulot"} savatchaga qo'shish`}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2">
+              <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
             </svg>
             Savatchaga
           </button>
@@ -239,4 +131,3 @@ export default function ProductCard({ product }) {
     </article>
   );
 }
-

@@ -25,8 +25,8 @@ export default function InfoBar() {
   };
 
   return (
-    <div className="w-full bg-gray-100 p-2">
-      <div className="max-w-[95%] mx-auto px-6">
+    <div className="w-full bg-gray-100 p-2 ">
+      <div className="max-w-[90%] mx-auto px-6">
         <div className="h-11 flex items-center justify-between">
 
           {/* Chapdagi nav linklar */}

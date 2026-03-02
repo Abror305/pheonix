@@ -37,7 +37,7 @@ export default function Navbar({ products: productsProp }) {
 
   return (
     <nav className="w-full bg-white border-b border-gray-200" aria-label="Main navigation">
-      <div className="h-[80px] flex items-center gap-8 px-6 max-w-[95%] mx-auto">
+      <div className="h-[80px] flex items-center gap-8 px-6 max-w-[90%] mx-auto">
         <div className="shrink-0">
           <Link href="/" aria-label="Spej Odejda bosh sahifa">
             <Image src="/images/logo.webp" width={300} height={105} alt="Spej Odejda logo" priority />

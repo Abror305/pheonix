@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 const CartContext = createContext(null);
 
@@ -31,10 +32,13 @@ export function CartProvider({ children }) {
   // 🔥 Asosiy qo‘shish funksiyasi
   const addToCart = (product) => {
     if (!product) return;
+    toast.success("Mahsulot savatchada")
+
 
     setCartItems((prev) => {
       const exist = prev.find((item) => item._id === product._id);
 
+      
       if (exist) {
         return prev.map((item) =>
           item._id === product._id

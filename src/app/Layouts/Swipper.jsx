@@ -54,17 +54,17 @@ export default function Swipper() {
   const [idx, go] = useAutoSwiper(slides.length, 5000);
 
   if (loading) {
-    return <div className="flex-1 min-h-[340px] bg-gray-200 animate-pulse rounded-2xl" />;
+    return <div className="flex-1 h-[65vh] bg-gray-200 animate-pulse rounded-2xl" />;
   }
 
   if (!Array.isArray(slides) || slides.length === 0) return null;
 
   return (
-    <section className="relative flex-1 rounded-2xl overflow-hidden shadow-xl group min-h-[340px]">
+    <section className="relative flex-1 rounded-2xl overflow-hidden shadow-xl object-cover group h-[65vh]">
       {slides.map((s, i) => (
         <div
           key={s._id || i}
-          className={`absolute inset-0 transition-opacity duration-700 ${i === idx ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 transition-opacity duration-700 object-cover ${i === idx ? "opacity-100" : "opacity-0"}`}
         >
           <Image
             src={s.image}
@@ -72,13 +72,14 @@ export default function Swipper() {
             fill
             priority={i === 0}
             className="object-cover object-center"
-            sizes="1000px"
+          
           />
           <div className="absolute inset-0 bg-black/30 flex flex-col justify-center px-12 text-white">
             <h2 className="text-4xl font-bold whitespace-pre-line leading-tight">{s.title}</h2>
             <p className="mt-4 text-lg text-blue-50 font-medium">{s.description}</p>
           </div>
         </div>
+        
       ))}
 
       <button
