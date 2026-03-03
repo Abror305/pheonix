@@ -157,6 +157,7 @@ export default function Cart() {
             className="mt-4 w-full sm:w-96 py-4 bg-yellow-400 hover:bg-yellow-500 rounded-xl font-black transition-all shadow-lg active:scale-95"
           >
             {loading ? "Yuklanmoqda..." : "BUYURTMA BERISH"}
+            {/* heheehehehehehheheheheheh tugadi  */}
           </button>
         </div>
       </div>
