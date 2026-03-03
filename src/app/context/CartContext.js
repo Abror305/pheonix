@@ -9,6 +9,7 @@ export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // LocalStorage'dan yuklash
   useEffect(() => {
     try {
       const stored = localStorage.getItem("cart");
@@ -30,16 +31,16 @@ export function CartProvider({ children }) {
   }, [cartItems, isLoaded]);
 
   // 🔥 Asosiy qo‘shish funksiyasi
-  const addToCart = (product) => {
+  const addToCart = (product, showToast = true) => {
     if (!product) return;
-    toast.success("Mahsulot savatchada")
 
+    let isNew = false;
 
     setCartItems((prev) => {
       const exist = prev.find((item) => item._id === product._id);
 
-      
       if (exist) {
+        // Mavjud mahsulot +1 qilinadi, toast chiqmaydi
         return prev.map((item) =>
           item._id === product._id
             ? { ...item, quantity: item.quantity + 1 }
@@ -47,6 +48,8 @@ export function CartProvider({ children }) {
         );
       }
 
+      // Yangi mahsulot qo‘shilyapti
+      isNew = true;
       return [
         ...prev,
         {
@@ -56,15 +59,18 @@ export function CartProvider({ children }) {
         },
       ];
     });
+
+    // 🔹 Side effect sifatida toastni renderdan keyin chaqiramiz
+    if (isNew && showToast) {
+      setTimeout(() => toast.success("Mahsulot savatchaga qo'shildi!"), 0);
+    }
   };
 
   const decreaseQuantity = (id) => {
     setCartItems((prev) =>
       prev
         .map((item) =>
-          item._id === id
-            ? { ...item, quantity: item.quantity - 1 }
-            : item
+          item._id === id ? { ...item, quantity: item.quantity - 1 } : item
         )
         .filter((item) => item.quantity > 0)
     );
@@ -76,15 +82,10 @@ export function CartProvider({ children }) {
 
   const clearCart = () => setCartItems([]);
 
-  const totalCount = cartItems.reduce(
-    (acc, item) => acc + item.quantity,
-    0
-  );
+  const totalCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   const totalPrice = cartItems.reduce(
-    (sum, item) =>
-      sum +
-      Number(item.optPrice || item.price || 0) * item.quantity,
+    (sum, item) => sum + Number(item.optPrice || item.price || 0) * item.quantity,
     0
   );
 

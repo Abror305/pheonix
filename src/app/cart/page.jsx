@@ -6,12 +6,12 @@ import { useAuth } from "../context/AuthContext";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { FiTrash2, FiPlus, FiMinus, FiShoppingBag } from "react-icons/fi";
 
 function formatNumber(value) {
   const num = Number(value || 0);
-  const abs = Math.abs(Math.trunc(num)).toString();
-  const formatted = abs.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return num < 0 ? `-${formatted}` : formatted;
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
 export default function Cart() {
@@ -23,172 +23,143 @@ export default function Cart() {
 
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className="p-16 text-center text-gray-400 text-lg">
-        рџ›’ Sizning savat boвЂsh
+      <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
+        <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <FiShoppingBag className="text-gray-400 size-10" />
+        </div>
+        <h2 className="text-xl font-bold text-gray-800">Savat bo'sh</h2>
+        <p className="text-gray-500 mt-2">Hali hech narsa qo'shmadingiz</p>
+        <button onClick={() => router.push("/")} className="mt-6 px-6 py-2 bg-yellow-400 rounded-full font-bold">
+          Xarid qilish
+        </button>
       </div>
     );
   }
 
   const handleOrder = async () => {
     const token = localStorage.getItem("token");
-
-    if (!user || !token) {
-      toast.error("Iltimos, tizimga kiring!");
-      setShowAuthModal(true);
-      return;
-    }
-
-    const username = user.username?.trim() || user.phoneNumber || "Foydalanuvchi";
-
-    if (!user.phoneNumber) {
-      toast.error("Iltimos, profilingizga telefon raqam qoвЂshing!");
-      return;
-    }
+    if (!user || !token) { setShowAuthModal(true); return; }
+    if (!user.phoneNumber) { toast.error("Telefon raqam qo‘shing!"); return; }
 
     setLoading(true);
     try {
       for (const item of cartItems) {
         const payload = {
-          username,
+          username: user.username || "Foydalanuvchi",
           phoneNumber: user.phoneNumber,
-          userId: user.id,
+          userId: user.id || "",
           product: {
             productId: item._id,
-            productName: item.name || "No name",
+            productName: item.name,
             price: Number(item.optPrice || item.price || 0),
-            quantity: Number(item.quantity || 1),
-            image: item.images?.[0] || "",
+            quantity: item.quantity || 1,
+            image: item.selectedImage || (Array.isArray(item.image) ? item.image[0] : item.image),
           },
-          description: "",
-          notes: "",
+          description: item.description || "Ma'lumot mavjud emas",
+          totalAmount: Number(totalPrice || 0),
+          status: "pending",
         };
-
-        console.log("Sending order:", payload);
-
-        await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/orders`,
-          payload,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
+        await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, payload, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
       }
-
-      toast.success(" Zakazingiz yuborildi! Tez orada admin siz bilan bog'lanadi");
+      toast.success("Buyurtma qabul qilindi! ");
       clearCart();
     } catch (error) {
-      console.error("Full Axios error:", error);
-      toast.error(
-        error.response?.data?.message ||
-        error.message ||
-        " Zakazda xatolik yuz berdi"
-      );  
+      toast.error("Xatolik yuz berdi");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <h1 className="text-3xl font-bold mb-8">рџ›’ Savat</h1>
+    <div className="bg-gray-50 min-h-screen pb-32 sm:pb-10">
+      <div className="max-w-[100%] mx-auto p-3 sm:p-8">
+        <h1 className="text-xl sm:text-3xl font-black mb-6 flex items-center gap-2">
+          <FiShoppingBag /> Savat ({cartItems.length})
+        </h1>
 
-      <div className="flex flex-col gap-6">
-        {cartItems.map((product, index) => (
-          <div
-            key={product._id || index}
-            className="flex items-center gap-6 bg-white rounded-2xl shadow-lg p-6 border hover:shadow-xl transition"
-          >
-            <img
-              src={product.images?.[0] || "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEz3pF0SYdhQAZuNL3drD2hvYiSC6OIufumg&s"}
-              alt={product.name || "No name"}
-              className="w-28 h-28 object-contain rounded-lg bg-gray-50"
-            />
+        <div className="space-y-4">
+          {cartItems.map((product) => {
+            const images = Array.isArray(product.image) ? product.image : ["/placeholder.png"];
+            const mainImg = product.selectedImage || images[0];
 
-            <div className="flex-1">
-              <h3 className="font-semibold text-xl text-gray-800">
-                {product.name || "No name"}
-              </h3>
+            return (
+              <div key={product._id} className="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-gray-100">
+                <div className="flex flex-col md:flex-row gap-4">
+                  
+                  {/* Visual Section */}
+                  <div className="w-full md:w-1/3 space-y-2">
+                    <div className="relative w-full aspect-square bg-gray-50 rounded-xl overflow-hidden border">
+                      <Image src={mainImg} alt="main" fill className="object-contain p-2" />
+                    </div>
 
-              <p className="text-sm text-gray-500 mt-1">
-                Narx: {formatNumber(product.optPrice || Number(product.price) || 0)}
-              </p>
+                    <div className="flex gap-2 justify-center md:justify-start">
+                      {images.slice(0, 3).map((img, i) => (
+                        <div key={i} className="relative w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden border bg-white hover:scale-105 transition-transform">
+                          <Image src={img} alt="sub" fill className="object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-              <div className="flex items-center gap-3 mt-3">
-                <button
-                  onClick={() => decreaseQuantity(product._id)}
-                  className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-                >
-                  -
-                </button>
+                  {/* Info Section */}
+                  <div className="flex-1 flex flex-col justify-between py-1">
+                    <div>
+                      <div className="flex justify-between items-start gap-2">
+                        <h3 className="font-bold text-gray-900 text-base sm:text-xl leading-tight line-clamp-2">
+                          {product.name}
+                        </h3>
+                        <button onClick={() => removeFromCart(product._id)} className="text-gray-400 hover:text-red-500 transition-colors p-1">
+                          <FiTrash2 size={20} />
+                        </button>
+                      </div>
+                      <p className="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-3">
+                        {product.description || "Ma'lumot mavjud emas"}
+                      </p>
+                    </div>
 
-                <span className="font-semibold text-lg">
-                  {product.quantity || 1}
-                </span>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <p className="text-[10px] text-gray-400 uppercase font-bold tracking-tighter">Bir dona uchun:</p>
+                        <p className="font-bold text-gray-800 text-sm sm:text-lg">
+                          {formatNumber(product.optPrice || product.price)} <span className="text-[10px]">SUM</span>
+                        </p>
+                      </div>
 
-                <button
-                  onClick={() => addToCart(product)}
-                  className="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300"
-                >
-                  +
-                </button>
+                      <div className="flex items-center bg-gray-100 rounded-full p-1 border">
+                        <button onClick={() => decreaseQuantity(product._id)} className="w-8 h-8 flex items-center justify-center bg-white rounded-full shadow-sm hover:text-red-500"><FiMinus size={14} /></button>
+                        <span className="w-10 text-center font-bold text-sm">{product.quantity}</span>
+                        <button onClick={() => addToCart(product)} className="w-8 h-8 flex items-center justify-center bg-white rounded-full shadow-sm hover:text-green-500"><FiPlus size={14} /></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-dashed flex justify-between items-center">
+                   <span className="text-gray-500 text-xs">Jami:</span>
+                   <span className="font-black text-gray-900">
+                    {formatNumber((product.optPrice || product.price) * product.quantity)} SUM
+                   </span>
+                </div>
               </div>
-            </div>
-
-            <div className="text-right">
-              <p className="font-bold text-lg">
-                {formatNumber((product.optPrice || Number(product.price) || 0) * (product.quantity || 1))} SUM
-              </p>
-
-              <button
-                onClick={() => removeFromCart(product._id)}
-                className="text-red-500 font-bold hover:text-red-700 text-sm mt-2"
-              >
-                Bekor Qilish
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-10 text-right border-t pt-6">
-        <p className="text-xl font-bold text-green-500">
-          Jami: {formatNumber(totalPrice || 0)} SUM
-        </p>
-
-        <button
-          onClick={handleOrder}
-          disabled={loading}
-          className={`mt-4 px-8 py-3 cursor-pointer bg-yellow-400 hover:bg-yellow-500 rounded-xl font-semibold shadow-md transition ${loading ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-        >
-          {loading ? "Yuborilmoqda..." : "Buyurtma berish"}
-        </button>
-      </div>
-
-      {/* рџ”Ґ Login/Register modal */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white p-8 rounded-2xl w-96 text-center">
-            <h2 className="text-xl font-bold mb-4">Tizimga kiring</h2>
-            <button
-              onClick={() => router.push("/login")}
-              className="w-full bg-black text-white py-2 rounded mb-2"
-            >
-              Login
-            </button>
-            <button
-              onClick={() => router.push("/register")}
-              className="w-full border py-2 rounded mb-2"
-            >
-              Register
-            </button>
-            <button
-              onClick={() => setShowAuthModal(false)}
-              className="mt-4 text-sm text-gray-500 underline"
-            >
-              Bekor qilish
-            </button>
-          </div>
+            );
+          })}
         </div>
-      )}
+
+        {/* Desktop Footer */}
+        <div className="hidden sm:flex flex-col items-end mt-10 p-6 bg-white rounded-2xl shadow-md">
+          <p className="text-gray-500">Umumiy to'lov:</p>
+          <p className="text-3xl font-black text-gray-900">{formatNumber(totalPrice)} SUM</p>
+          <button 
+            disabled={loading}
+            onClick={handleOrder}
+            className="mt-4 w-full sm:w-96 py-4 bg-yellow-400 hover:bg-yellow-500 rounded-xl font-black transition-all shadow-lg active:scale-95"
+          >
+            {loading ? "Yuklanmoqda..." : "BUYURTMA BERISH"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
